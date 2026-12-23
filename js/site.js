@@ -143,7 +143,6 @@
 
   /* ---------- nav: hides going down, returns going up; marks the section you're in ---------- */
   var nav = $('.nav'), lastY = 0;
-  var heroEl = $('#hero'); if (heroEl) new IntersectionObserver(function (es) { nav.classList.toggle('dark', es[0].isIntersecting); }, { rootMargin: '0px 0px -92% 0px' }).observe(heroEl);
   addEventListener('scroll', function () {
     var y = scrollY; nav.classList.toggle('hide', y > 300 && y > lastY + 4); if (y < lastY - 4 || y < 300) nav.classList.remove('hide'); lastY = y;
   }, { passive: true });
@@ -168,7 +167,7 @@
       tx = e.clientX; ty = e.clientY;
       var t = e.target.closest && e.target.closest('a, button, .card3d, summary, .hero-gl');
       curEl.classList.toggle('big', !!t);
-      curEl.classList.toggle('light', !!(e.target.closest && e.target.closest('.designs, .hero')));
+      
     });
     (function follow() { cx += (tx - cx) * .2; cy += (ty - cy) * .2; curEl.style.transform = 'translate(' + cx + 'px,' + cy + 'px)'; requestAnimationFrame(follow); })();
     $$('.mag').forEach(function (b) {

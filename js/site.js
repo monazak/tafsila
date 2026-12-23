@@ -143,6 +143,7 @@
 
   /* ---------- nav: hides going down, returns going up; marks the section you're in ---------- */
   var nav = $('.nav'), lastY = 0;
+  var heroEl = $('#hero'); if (heroEl) new IntersectionObserver(function (es) { nav.classList.toggle('dark', es[0].isIntersecting); }, { rootMargin: '0px 0px -92% 0px' }).observe(heroEl);
   addEventListener('scroll', function () {
     var y = scrollY; nav.classList.toggle('hide', y > 300 && y > lastY + 4); if (y < lastY - 4 || y < 300) nav.classList.remove('hide'); lastY = y;
   }, { passive: true });
@@ -159,44 +160,15 @@
   var stepIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) setStep(+e.target.dataset.s); }); }, { rootMargin: '-45% 0px -45% 0px' });
   steps.forEach(function (s) { stepIO.observe(s); });
 
-  /* ---------- the hero ring: six real invitations turning in 3D ---------- */
-  var ring = $('#ring'), rcs = [];
-  var ringList = (data.designs || []).slice(0, 6); ringList = ringList.concat(ringList).slice(0, 10);
-  ringList.forEach(function (d) {
-    var slug = (d.l || '').split('/').filter(Boolean).pop();
-    var c = document.createElement('div'); c.className = 'rc';
-    c.innerHTML = '<img src="img/designs/' + slug + '.webp" alt="" width="600" height="1200">';
-    ring.appendChild(c); rcs.push(c);
-  });
-  var ringA = 0, ringBoost = 0, ringTilt = -6, ringY = 0, ringS = 1;
-  function ringR() { return innerWidth < 860 ? 230 : Math.min(640, Math.max(360, innerWidth * .4)); }
-  function drawRing() {
-    var R = ringR(), n = rcs.length || 1;
-    ring.style.transform = 'translateY(' + ringY + 'px) scale(' + ringS + ') rotateX(' + ringTilt + 'deg)';
-    rcs.forEach(function (c, i) {
-      var a = ringA + i * 360 / n, rad = a * Math.PI / 180, z = Math.cos(rad);
-      c.style.transform = 'rotateY(' + a + 'deg) translateZ(' + R + 'px)';
-      c.style.setProperty('--fog', (0.62 - z * .62).toFixed(3));
-      c.style.zIndex = Math.round(z * 100) + 100;
-    });
-  }
-  drawRing();
-  var lastT = performance.now();
-  (function spin(t) {
-    var dt = Math.min(64, t - lastT); lastT = t;
-    if (!reduce) { ringA -= dt * (0.012 + ringBoost); ringBoost *= .94; }
-    drawRing(); requestAnimationFrame(spin);
-  })(lastT);
-
   /* ---------- cursor + magnetic buttons (mouse only) ---------- */
   if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
     var curEl = document.createElement('i'); curEl.className = 'cur'; document.body.appendChild(curEl);
     var cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy;
     addEventListener('pointermove', function (e) {
       tx = e.clientX; ty = e.clientY;
-      var t = e.target.closest && e.target.closest('a, button, .card3d, summary');
+      var t = e.target.closest && e.target.closest('a, button, .card3d, summary, .hero-gl');
       curEl.classList.toggle('big', !!t);
-      curEl.classList.toggle('light', !!(e.target.closest && e.target.closest('.designs')));
+      curEl.classList.toggle('light', !!(e.target.closest && e.target.closest('.designs, .hero')));
     });
     (function follow() { cx += (tx - cx) * .2; cy += (ty - cy) * .2; curEl.style.transform = 'translate(' + cx + 'px,' + cy + 'px)'; requestAnimationFrame(follow); })();
     $$('.mag').forEach(function (b) {
@@ -208,13 +180,13 @@
   /* ---------- motion (GSAP + Lenis) ---------- */
   function motion() {
     var g = window.gsap, ST = window.ScrollTrigger;
-    var show = function () { $$('.hero-h .w, .hero-p, .hero-act').forEach(function (e) { e.style.opacity = 1; }); };
+    var show = function () { $$('.hero-h .w, .hero-p, .hero-act, .hero-hint').forEach(function (e) { e.style.opacity = 1; }); };
     if (!g || !ST) { show(); return; }
     g.registerPlugin(ST);
     var lenis;
     if (window.Lenis && !reduce) {
       lenis = new Lenis({ lerp: .09, smoothWheel: true });
-      lenis.on('scroll', function (e) { ST.update(); ringBoost = Math.min(.6, ringBoost + Math.abs(e.velocity) * .004); });
+      lenis.on('scroll', ST.update);
       g.ticker.add(function (t) { lenis.raf(t * 1000); }); g.ticker.lagSmoothing(0);
       $$('a[href^="#"]').forEach(function (a) { a.addEventListener('click', function (e) {
         var id = a.getAttribute('href'); if (a.hasAttribute('data-wa') || id.length < 2) return; var t = document.querySelector(id); if (!t) return;
@@ -222,18 +194,21 @@
     }
     if (reduce) { show(); return; }
 
-    /* load: the words rise one after another, the ring swings in from far away */
-    var proxy = { a: 140, s: .4, y: 140 };
-    g.timeline({ defaults: { ease: 'expo.out' } })
+    /* load: the words rise one after another (the 3D invitation runs its own entrance) */
+    g.timeline({ defaults: { ease: 'expo.out' }, delay: .5 })
       .fromTo('.hero-h .w', { opacity: 0, yPercent: 60, rotateX: -70, transformPerspective: 800 }, { opacity: 1, yPercent: 0, rotateX: 0, duration: 1.4, stagger: .14 })
       .fromTo('.hero-p, .hero-act', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1, stagger: .1 }, .55)
-      .fromTo(proxy, { a: 140, s: .4, y: 160 }, { a: 0, s: 1, y: 0, duration: 2.4, onUpdate: function () { ringA = proxy.a; ringS = proxy.s; ringY = proxy.y; } }, 0);
+      .fromTo('.hero-hint', { opacity: 0 }, { opacity: 1, duration: 1 }, 2.2);
+    /* scrolling: the invitation opens all the way and comes to you; the words step aside */
+    window.__heroScroll = { p: 0 };
+    var heroCopy = $('.hero-copy'), heroHint = $$('.hero-hint, .hero-scroll');
+    ST.create({ trigger: '.hero', start: 'top top', end: '+=90%', pin: true, scrub: true, anticipatePin: 1,
+      onUpdate: function (st) {
+        var p = st.progress; window.__heroScroll.p = p;
+        heroCopy.style.opacity = Math.max(0, 1 - p * 1.8); heroCopy.style.transform = 'translateX(' + (p * 80) + 'px)';
+        heroHint.forEach(function (e) { e.style.opacity = Math.max(0, 1 - p * 6); });
+      } });
 
-    /* scrolling out of the hero, the ring tips toward you and grows, the words lift away */
-    var sc = { t: -6, s: 1, y: 0 };
-    g.to(sc, { t: 24, s: 1.45, y: -60, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-      onUpdate: function () { ringTilt = sc.t; ringS = sc.s; ringY = sc.y; } });
-    g.to('.hero-top', { yPercent: -40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '15% top', end: '75% top', scrub: true } });
 
     /* marquee leans into the scroll */
     g.to('.mq-track', { x: '+=320', ease: 'none', scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: true } });

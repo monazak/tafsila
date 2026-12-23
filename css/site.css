@@ -184,7 +184,7 @@ button{font:inherit;color:inherit}
 .d-meta span{font-size:13.5px;color:rgba(255,255,255,.55)}
 .d-order{display:inline-block;margin-top:2px;font-size:14px;color:#ffb3bd;text-decoration:none;border-bottom:1px solid currentColor}
 @media (max-width:899px){
-  .d-pin{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:10px}
+  .d-pin{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut);scrollbar-width:none;padding-bottom:10px}
   .d-pin::-webkit-scrollbar{display:none}
   .d-intro{scroll-snap-align:start}.d-swipe{display:block}
   .dcard{scroll-snap-align:center;width:66vw}

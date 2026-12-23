@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تفصيلة | دعوات إلكترونية للأفراح والمناسبات</title>
 <meta name="description" content="دعوات إلكترونية للزفاف والإشهار والتخرج وأعياد الميلاد. بتختاروا التصميم، وبنجهّزه إلكم، وبتبعتوه لكل الضيوف برابط واحد.">
-<meta name="theme-color" content="#a01c2c">
+<meta name="theme-color" content="#f6f3f1">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="تفصيلة">
@@ -18,8 +18,8 @@
 <link rel="icon" type="image/svg+xml" href="img/icons/icon.svg">
 <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="fonts/ruqaa-ar-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alx-ar-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alx-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"تفصيلة","description":"دعوات إلكترونية للأفراح والإشهار والتخرج وأعياد الميلاد","contactPoint":{"@type":"ContactPoint","telephone":"+972566900092","contactType":"customer service","availableLanguage":"Arabic"}}</script>
 <link rel="stylesheet" href="css/site.css">
 <script src="js/boot.js"></script>
@@ -29,29 +29,45 @@
 
 <header class="nav" id="top">
   <nav class="nav-in" aria-label="القائمة الرئيسية">
+    <a href="#try">جرّبوا</a>
     <a href="#designs">التصاميم</a>
     <a href="#prices">الأسعار</a>
     <a href="#how">كيف بتصير</a>
     <a class="logo" href="#top" aria-label="تفصيلة، أول الصفحة"><i class="lg"></i></a>
     <a href="#faq">أسئلة</a>
-    <a href="#contact">تواصل</a>
     <a class="nav-cta" href="#contact" data-wa="أهلاً تفصيلة، بدي أطلب دعوة">اطلبوا دعوتكم</a>
   </nav>
 </header>
 
 <main>
-<!-- 1 · hero: the invitation itself -->
+<!-- 1 · hero: a ring of real invitations turning in 3D -->
 <section class="hero" aria-labelledby="h-hero">
-  <div class="hero-copy">
-    <h1 id="h-hero" class="hero-h"><span class="ln">دعوة تشبه</span><span class="ln">فرحتكم</span></h1>
-    <p class="hero-p">بنصمّم دعوتكم الإلكترونية، وبتبعتوها لكل الضيوف برابط واحد. زفاف، إشهار، تخرج أو عيد ميلاد.</p>
+  <div class="hero-top">
+    <h1 id="h-hero" class="hero-h"><span class="w">دعوة</span> <span class="w">تشبه</span> <span class="w">فرحتكم</span></h1>
+    <p class="hero-p">دعوات إلكترونية للزفاف والإشهار والتخرج وأعياد الميلاد. بتختاروا التصميم، وبنجهّزه إلكم، وبتبعتوه لكل الضيوف برابط واحد.</p>
     <div class="hero-act">
-      <a class="btn btn-red" href="#contact" data-wa="أهلاً تفصيلة، بدي أطلب دعوة">اطلبوا دعوتكم على واتساب</a>
-      <a class="btn btn-line" href="#designs">شوفوا التصاميم</a>
+      <a class="btn btn-ink mag" href="#contact" data-wa="أهلاً تفصيلة، بدي أطلب دعوة">اطلبوا دعوتكم</a>
+      <a class="btn btn-ghost" href="#designs">شوفوا التصاميم</a>
     </div>
   </div>
+  <div class="ring-wrap" aria-hidden="true"><div class="ring" id="ring"></div><div class="floor"></div></div>
+</section>
 
-  <div class="stage" aria-label="معاينة دعوة">
+<div class="marquee" aria-hidden="true"><div class="mq-track"><span>زفاف</span><span>إشهار</span><span>تخرج</span><span>عيد ميلاد</span><span>مواليد</span><span>زفاف</span><span>إشهار</span><span>تخرج</span><span>عيد ميلاد</span><span>مواليد</span></div></div>
+
+<!-- 2 · try it: the invitation in your hands -->
+<section class="try" id="try" aria-labelledby="h-try">
+  <div class="try-copy">
+    <h2 id="h-try" class="h2">جرّبوا الدعوة بإيدكم</h2>
+    <p class="sec-p">اختاروا المناسبة، واضغطوا على الكرت ليتقلب ويوريكم العدّاد. وجرّبوا تضغطوا على العرسان.</p>
+    <div class="occ" role="tablist" aria-label="نوع المناسبة">
+      <button role="tab" data-o="wed" aria-selected="true">زفاف</button>
+      <button role="tab" data-o="eng" aria-selected="false">إشهار</button>
+      <button role="tab" data-o="grad" aria-selected="false">تخرج</button>
+      <button role="tab" data-o="bday" aria-selected="false">عيد ميلاد</button>
+    </div>
+  </div>
+  <div class="stage">
     <div class="card3d" id="card">
       <div class="card-in">
         <article class="face front">
@@ -64,22 +80,11 @@
         <article class="face back" aria-live="polite">
           <p class="cd-l" id="cd-l">باقي على الفرح</p>
           <div class="cd" id="cd"></div>
-          <p class="cd-n">هيك بيشوف ضيوفكم العدّاد بالدعوة</p>
         </article>
       </div>
     </div>
-    <div class="occ" role="tablist" aria-label="نوع المناسبة">
-      <button role="tab" data-o="wed" aria-selected="true">زفاف</button>
-      <button role="tab" data-o="eng" aria-selected="false">إشهار</button>
-      <button role="tab" data-o="grad" aria-selected="false">تخرج</button>
-      <button role="tab" data-o="bday" aria-selected="false">عيد ميلاد</button>
-    </div>
-    <p class="stage-hint">اضغطوا على الكرت لتقلبوه</p>
   </div>
 </section>
-
-<!-- ribbon -->
-<div class="ribbon" aria-hidden="true"><div class="rib-track"><span>زفاف</span><span>إشهار</span><span>تخرج</span><span>عيد ميلاد</span><span>مواليد</span><span>خطوبة</span><span>زفاف</span><span>إشهار</span><span>تخرج</span><span>عيد ميلاد</span><span>مواليد</span><span>خطوبة</span></div></div>
 
 <!-- 2 · designs: a horizontal walk past real invitations -->
 <section class="designs" id="designs" aria-labelledby="h-designs">
@@ -106,10 +111,10 @@
     <div class="how-steps">
       <h2 id="h-how" class="h2">كيف بتصير الدعوة</h2>
       <ol class="steps">
-        <li class="step" data-s="1"><span class="st-n">١</span><h3>اختاروا التصميم</h3><p>تصفّحوا المعرض وافتحوا أي دعوة لتجربوها قبل ما تقرروا.</p><div class="st-mini" data-s="1"></div></li>
-        <li class="step" data-s="2"><span class="st-n">٢</span><h3>ابعتولنا التفاصيل</h3><p>الأسماء والتاريخ والمكان، وأي لون أو جملة بتحبّوها، كلها برسالة واتساب.</p><div class="st-mini" data-s="2"></div></li>
-        <li class="step" data-s="3"><span class="st-n">٣</span><h3>خلال يومين بتوصلكم معاينة</h3><p>بنعدّل عليها لحد ما تعجبكم، وما بنسلّم إلا وأنتو مبسوطين.</p><div class="st-mini" data-s="3"></div></li>
-        <li class="step" data-s="4"><span class="st-n">٤</span><h3>ابعتوها لضيوفكم</h3><p>رابط واحد لكل الضيوف، وتأكيدات الحضور بتوصلكم على واتساب.</p><div class="st-mini" data-s="4"></div></li>
+        <li class="step" data-s="1"><span class="st-n">01</span><h3>اختاروا التصميم</h3><p>تصفّحوا المعرض وافتحوا أي دعوة لتجربوها قبل ما تقرروا.</p><div class="st-mini" data-s="1"></div></li>
+        <li class="step" data-s="2"><span class="st-n">02</span><h3>ابعتولنا التفاصيل</h3><p>الأسماء والتاريخ والمكان، وأي لون أو جملة بتحبّوها، كلها برسالة واتساب.</p><div class="st-mini" data-s="2"></div></li>
+        <li class="step" data-s="3"><span class="st-n">03</span><h3>خلال يومين بتوصلكم معاينة</h3><p>بنعدّل عليها لحد ما تعجبكم، وما بنسلّم إلا وأنتو مبسوطين.</p><div class="st-mini" data-s="3"></div></li>
+        <li class="step" data-s="4"><span class="st-n">04</span><h3>ابعتوها لضيوفكم</h3><p>رابط واحد لكل الضيوف، وتأكيدات الحضور بتوصلكم على واتساب.</p><div class="st-mini" data-s="4"></div></li>
       </ol>
     </div>
   </div>
@@ -140,10 +145,9 @@
 
 <!-- 6 · finale -->
 <section class="final" id="contact" aria-labelledby="h-final">
-  <svg class="final-arch" viewBox="0 0 400 520" aria-hidden="true"><path d="M8 516V200C8 94 94 8 200 8s192 86 192 192v316"/></svg>
-  <h2 id="h-final" class="final-h">فرحتكم بتستنّى</h2>
+  <h2 id="h-final" class="final-h"><span class="w">فرحتكم</span> <span class="w">بتستنّى</span></h2>
   <p class="final-p">ابعتولنا اسم التصميم اللي عجبكم، أو احكولنا عن فكرتكم، وبنرد عليكم على واتساب.</p>
-  <a class="btn btn-paper" href="#contact" data-wa="أهلاً تفصيلة، بدي أطلب دعوة">احكوا معنا على واتساب</a>
+  <a class="btn btn-red mag" href="#contact" data-wa="أهلاً تفصيلة، بدي أطلب دعوة">احكوا معنا على واتساب</a>
 </section>
 </main>
 

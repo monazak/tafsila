@@ -210,9 +210,6 @@
       } });
 
 
-    /* marquee leans into the scroll */
-    g.to('.mq-track', { x: '+=320', ease: 'none', scrollTrigger: { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: true } });
-
     /* the invitation in your hands: it swings into place in 3D as you arrive, and keeps breathing */
     g.fromTo('.card3d', { rotateY: -55, rotateX: 18, y: 80, opacity: 0 }, { rotateY: 0, rotateX: 0, y: 0, opacity: 1, ease: 'expo.out', duration: 1.6, scrollTrigger: { trigger: '.try', start: 'top 70%', once: true } });
     g.to('.stage', { rotateY: 10, rotateX: -5, y: -12, duration: 4.5, ease: 'sine.inOut', yoyo: true, repeat: -1, transformPerspective: 1500 });

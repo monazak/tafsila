@@ -15,7 +15,7 @@ async function start() {
   /* fonts must be ready before we paint them onto paper */
   try { await Promise.all([document.fonts.load('700 80px Amiri'), document.fonts.load('400 30px Amiri'), document.fonts.load('800 40px Alx')]); } catch (e) {}
   const couple = await loadImg('img/couple.svg');
-  const logo = await loadImg('img/logo-mask.png');
+  
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -25,6 +25,13 @@ async function start() {
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x1a0e13, 9, 22);
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 60);
+  /* a warm room for the gold to reflect: a few soft lamps in the dark */
+  {
+    const env = new THREE.Scene(); env.background = new THREE.Color(0x140a0d);
+    const lamp = (c, x, y, z, w, h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+    lamp(0xfff0d8, -4, 5, 5, 6, 3); lamp(0xffc890, 6, 1, 3, 3, 6); lamp(0xff8a70, -6, -2, -2, 4, 4); lamp(0xffe2b8, 0, -6, 4, 8, 2); lamp(0xffffff, 3, 6, -4, 3, 3);
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, .04).texture; pm.dispose();
+  }
   camera.position.set(0, 0, 7.2);
 
   /* light: a warm room, a soft key from above, and a lamp hidden inside the invitation */
@@ -56,6 +63,8 @@ async function start() {
   const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const paperMat = (map, side) => new THREE.MeshStandardMaterial({ map, roughness: .82, metalness: 0, side: side || THREE.FrontSide });
   const edgeMat = new THREE.MeshStandardMaterial({ color: 0xf3e6dc, roughness: .9 });
+  const gildMat = new THREE.MeshStandardMaterial({ color: 0xd9b26a, metalness: 1, roughness: .28, envMapIntensity: 1.2 });
+  const foil = (mask, side) => new THREE.MeshStandardMaterial({ color: 0xf0cc80, emissive: 0x8a6020, emissiveIntensity: .75, metalness: 1, roughness: .22, envMapIntensity: 2.2, alphaMap: mask, transparent: true, alphaTest: .35, depthWrite: false, side: side || THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -2 });
 
   const card = new THREE.Group(); scene.add(card);
   /* inside: the invitation itself */
@@ -63,16 +72,19 @@ async function start() {
   const full = arch(-R, R);
   inside.add(new THREE.Mesh(edgeGeo(full, 0), edgeMat));
   const inFace = new THREE.Mesh(faceGeo(full, 0), paperMat(tex(drawInside(couple)))); inFace.position.z = T / 2 + .0005; inside.add(inFace);
+  const inFoil = new THREE.Mesh(faceGeo(full, 0), foil(tex(drawInsideFoil()))); inFoil.position.z = T / 2 + .0012; inside.add(inFoil);
   const inBack = new THREE.Mesh(faceGeo(full, 0), paperMat(tex(drawPlain()), THREE.BackSide)); inBack.position.z = -T / 2 - .0005; inside.add(inBack);
   inside.add(inner);
   /* the two doors that close over it */
-  const coverTex = tex(drawCover(logo)), liningTex = tex(drawLining());
+  const coverTex = tex(drawCover()), coverFoil = tex(drawCoverFoil()), liningTex = tex(drawLining()), liningFoil = tex(drawLiningFoil());
   function door(side) {
     const pivot = new THREE.Group(); pivot.position.set(side * R, 0, T + .006);
     const sh = side < 0 ? arch(-R, 0) : arch(0, R), dx = side < 0 ? R : -R;
-    pivot.add(new THREE.Mesh(edgeGeo(sh, dx), edgeMat));
-    const out = new THREE.Mesh(faceGeo(sh, dx), paperMat(coverTex)); out.position.z = T / 2 + .0005; pivot.add(out);
+    pivot.add(new THREE.Mesh(edgeGeo(sh, dx), gildMat));
+    const out = new THREE.Mesh(faceGeo(sh, dx), new THREE.MeshPhysicalMaterial({ map: coverTex, roughness: .7, sheen: .35, sheenColor: new THREE.Color(0xff9aa8), sheenRoughness: .7 })); out.position.z = T / 2 + .0005; pivot.add(out);
+    const of = new THREE.Mesh(faceGeo(sh, dx), foil(coverFoil)); of.position.z = T / 2 + .0012; pivot.add(of);
     const lin = new THREE.Mesh(faceGeo(sh, dx), paperMat(liningTex, THREE.BackSide)); lin.position.z = -T / 2 - .0005; pivot.add(lin);
+    const lf = new THREE.Mesh(faceGeo(sh, dx), foil(liningFoil, THREE.BackSide)); lf.position.z = -T / 2 - .0012; pivot.add(lf);
     card.add(pivot); return pivot;
   }
   const doorL = door(-1), doorR = door(1);
@@ -129,7 +141,7 @@ async function start() {
   canvas.addEventListener('pointermove', e => {
     const r = canvas.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width * 2 - 1; my = (e.clientY - r.top) / r.height * 2 - 1;
     if (!drag) return; const dx = e.clientX - drag.x; drag.x = e.clientX; moved += Math.abs(dx) + Math.abs(e.clientY - drag.y); drag.y = e.clientY;
-    spinV = dx * .012; spin += spinV;
+    spinV = dx * .008; spin = Math.max(-.85, Math.min(.85, spin + spinV));
   });
   canvas.addEventListener('pointerup', e => {
     if (drag && moved < 6 && hitCard(e)) { userOpen = !userOpen; burst = 1; }
@@ -162,10 +174,10 @@ async function start() {
     inner.intensity = 1.5 + open * 7;
 
     /* drag to turn; it eases back to face you */
-    if (!drag) { spinV *= .92; spin += spinV; spin += (0 - spin) * dt * 1.6; }
+    if (!drag) { spinV *= .9; spin = Math.max(-.85, Math.min(.85, spin + spinV)); spin += (0 - spin) * dt * 1.6; }
     const idle = reduce ? 0 : Math.sin(time * .6) * .16;
     const sp = ease(Math.min(1, scrollP * 1.3));
-    card.rotation.y = spin + idle * (1 - open * .7) + (1 - it) * Math.PI * 1.6 + (mobile ? 0 : .28 * (1 - sp));
+    card.rotation.y = spin + idle * (1 - open * .7) + (1 - it) * .9 + (mobile ? 0 : .28 * (1 - sp));
     card.rotation.x = (1 - it) * -.5 + Math.sin(time * .5) * .04 - my * .05;
     card.rotation.z = (1 - it) * .2 + Math.sin(time * .45) * .02;
     const s = base.s * (1 + sp * (mobile ? .25 : .35));
@@ -216,44 +228,71 @@ async function start() {
   function frameLines(ctx, w, h, inset, color, lw) { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; archPath.call(ctx, inset, w - inset * 2, h - inset, inset); ctx.stroke(); ctx.restore(); }
   function drawInside(img) {
     const w = 1024, h = 1536, c = sheet(w, h), ctx = c.getContext('2d');
-    paper(ctx, w, h, '#fffaf6', '#f8ece6');
-    frameLines(ctx, w, h, 34, 'rgba(176,30,47,.55)', 3); frameLines(ctx, w, h, 52, 'rgba(176,30,47,.25)', 1.5);
+    paper(ctx, w, h, '#fffaf5', '#f7ebe3');
     /* window with the couple */
     ctx.save(); archPath.call(ctx, 222, 580, 760, 150); ctx.clip();
     const g = ctx.createRadialGradient(512, 360, 40, 512, 420, 420); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#f2dfe1'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     if (img) { const iw = 520, ih = iw * 1.25; ctx.drawImage(img, 512 - iw / 2, 760 - ih + 20, iw, ih); }
     ctx.restore();
-    ctx.save(); ctx.strokeStyle = 'rgba(176,30,47,.35)'; ctx.lineWidth = 2; archPath.call(ctx, 222, 580, 760, 150); ctx.stroke(); ctx.restore();
     ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.fillStyle = '#7a6a70';
     ctx.font = '400 40px Amiri'; ctx.fillText('بكل الحب، ومع عائلتيهما', 512, 852);
-    ctx.fillStyle = '#b01e2f'; ctx.font = '700 128px Amiri'; ctx.fillText('أحمد  ♥  منال', 512, 1010);
+    ctx.fillStyle = '#6e1422'; ctx.font = '700 128px Amiri'; ctx.fillText('أحمد  ♥  منال', 512, 1010);
     ctx.fillStyle = '#2c1b21'; ctx.font = '400 44px Amiri'; ctx.fillText('يتشرّفان بدعوتكم لمشاركتهما فرحة العمر', 512, 1100);
-    ctx.fillStyle = 'rgba(176,30,47,.45)'; ctx.fillRect(312, 1180, 400, 2);
     ctx.fillStyle = '#2c1b21'; ctx.font = '700 50px Amiri'; ctx.fillText('الأحد  ١٤ · ٠٢ · ٢٠٢٧', 512, 1270);
     ctx.fillStyle = '#7a6a70'; ctx.font = '400 40px Amiri'; ctx.fillText('قاعة الفرح · الساعة السابعة مساءً', 512, 1336);
     return c;
   }
-  function drawCover(logoImg) {
+  /* the doors: deep burgundy paper; everything gold is a separate foil layer that catches the light */
+  function drawCover() {
     const w = 1024, h = 1536, c = sheet(w, h), ctx = c.getContext('2d');
-    paper(ctx, w, h, '#fffdfb', '#f6ebe4');
-    frameLines(ctx, w, h, 34, 'rgba(176,30,47,.6)', 3); frameLines(ctx, w, h, 52, 'rgba(176,30,47,.25)', 1.5);
-    /* a cross-stitch band down the seam */
-    ctx.fillStyle = 'rgba(176,30,47,.85)';
-    for (let y = 230; y < 1440; y += 46) { const s = 9; ctx.save(); ctx.translate(512 - 70, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore(); ctx.save(); ctx.translate(512 + 70, y + 23); ctx.rotate(Math.PI / 4); ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore(); }
-    ctx.direction = 'rtl'; ctx.textAlign = 'center';
-    /* a round seal across the seam, with the logo */
-    ctx.save(); ctx.beginPath(); ctx.arc(512, 760, 150, 0, Math.PI * 2); ctx.fillStyle = '#b01e2f'; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(512, 760, 132, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    if (logoImg) { const lw = 210, lh = lw * logoImg.height / logoImg.width, t = sheet(lw * 2, lh * 2), tc = t.getContext('2d'); tc.drawImage(logoImg, 0, 0, lw * 2, lh * 2); tc.globalCompositeOperation = 'source-in'; tc.fillStyle = '#fff'; tc.fillRect(0, 0, lw * 2, lh * 2); ctx.drawImage(t, 512 - lw / 2, 760 - lh / 2, lw, lh); }
-    ctx.fillStyle = '#2c1b21'; ctx.font = '400 46px Amiri'; ctx.fillText('إلى أحبّتنا الكرام', 512, 1040);
-    ctx.fillStyle = '#7a6a70'; ctx.font = '400 34px Amiri'; ctx.fillText('افتحوا الدعوة', 512, 1100);
+    paper(ctx, w, h, '#5e0f1c', '#430a14');
+    const g = ctx.createRadialGradient(512, 700, 100, 512, 760, 900); g.addColorStop(0, 'rgba(255,255,255,.06)'); g.addColorStop(1, 'rgba(0,0,0,.28)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     return c;
   }
-  function drawLining() {
-    const w = 512, h = 768, c = sheet(w, h), ctx = c.getContext('2d');
-    ctx.fillStyle = '#9e1b2b'; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(255,214,170,.35)';
-    for (let y = 0; y < h; y += 32) for (let x = (y / 32) % 2 ? 16 : 0; x < w; x += 32) { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-4, -4, 8, 8); ctx.restore(); }
+  function gold(ctx) { ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; }
+  function sunburst(ctx, cx, cy, r0, r1, n, a0, a1, lw) { ctx.lineWidth = lw; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * (r1 - (i % 2 ? 26 : 0)), cy + Math.sin(a) * (r1 - (i % 2 ? 26 : 0))); ctx.stroke(); } }
+  function drawCoverFoil() {
+    const w = 1024, h = 1536, c = sheet(w, h), ctx = c.getContext('2d');
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); gold(ctx);
+    ctx.lineWidth = 10; archPath.call(ctx, 30, w - 60, h - 30, 30); ctx.stroke();
+    ctx.lineWidth = 4; archPath.call(ctx, 52, w - 104, h - 52, 52); ctx.stroke();
+    /* art-deco rays rising inside the arch */
+    ctx.save(); archPath.call(ctx, 50, w - 100, h - 50, 50); ctx.clip();
+    sunburst(ctx, 512, 640, 210, 470, 36, Math.PI * 1.02, Math.PI * 1.98, 3.4);
+    ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(512, 640, 200, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(512, 640, 470, Math.PI, 0); ctx.stroke();
+    ctx.restore();
+    /* the monogram across the seam */
+    ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(512, 780, 150, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(512, 780, 130, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; ctx.beginPath(); ctx.arc(512 + Math.cos(a) * 168, 780 + Math.sin(a) * 168, i % 2 ? 3 : 5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 132px Amiri'; ctx.fillText('أ', 512 + 54, 770); ctx.fillText('م', 512 - 54, 770);
+    ctx.font = '700 46px sans-serif'; ctx.fillText('♥', 512, 790);
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '700 56px Amiri'; ctx.fillText('إلى أحبّتنا الكرام', 512, 1060);
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(392, 1104); ctx.lineTo(632, 1104); ctx.stroke();
+    /* a row of small stitches along the bottom */
+    for (let x = 120; x <= 904; x += 36) { ctx.save(); ctx.translate(x, 1400); ctx.rotate(Math.PI / 4); ctx.fillRect(-6, -6, 12, 12); ctx.restore(); }
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(100, 1370); ctx.lineTo(924, 1370); ctx.moveTo(100, 1430); ctx.lineTo(924, 1430); ctx.stroke();
+    return c;
+  }
+  /* the inside of the doors: ivory, with a fine gold lattice */
+  function drawLining() { const c = sheet(512, 768), ctx = c.getContext('2d'); paper(ctx, 512, 768, '#fbf4ee', '#f2e6dc'); return c; }
+  function drawLiningFoil() {
+    const w = 512, h = 768, c = sheet(w, h), ctx = c.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); gold(ctx);
+    ctx.lineWidth = 1.4;
+    for (let k = -h; k < w + h; k += 34) { ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + h, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(k, h); ctx.lineTo(k + h, 0); ctx.stroke(); }
+    ctx.lineWidth = 4; archPath.call(ctx, 16, w - 32, h - 16, 16); ctx.stroke();
+    return c;
+  }
+  function drawInsideFoil() {
+    const w = 1024, h = 1536, c = sheet(w, h), ctx = c.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); gold(ctx);
+    ctx.lineWidth = 6; archPath.call(ctx, 30, w - 60, h - 30, 30); ctx.stroke();
+    ctx.lineWidth = 2; archPath.call(ctx, 48, w - 96, h - 48, 48); ctx.stroke();
+    ctx.lineWidth = 3; archPath.call(ctx, 222, 580, 760, 150); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(332, 1182); ctx.lineTo(480, 1182); ctx.moveTo(544, 1182); ctx.lineTo(692, 1182); ctx.stroke();
+    ctx.save(); ctx.translate(512, 1182); ctx.rotate(Math.PI / 4); ctx.fillRect(-9, -9, 18, 18); ctx.restore();
     return c;
   }
   function drawPlain() { const c = sheet(256, 384), ctx = c.getContext('2d'); paper(ctx, 256, 384, '#fbf3ee', '#f3e6de'); return c; }

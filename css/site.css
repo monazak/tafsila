@@ -113,15 +113,6 @@ button{font:inherit;color:inherit}
   .hero-hint,.hero-scroll{display:none}
 }
 
-/* marquee: outlined words, moving, leaning into the scroll */
-.marquee{overflow:hidden;padding:clamp(22px,3vw,40px) 0;border-block:1px solid var(--line)}
-.mq-track{display:flex;width:max-content;animation:mq 34s linear infinite}
-.mq-track span{display:flex;align-items:center;gap:clamp(30px,4vw,70px);padding-inline-end:clamp(30px,4vw,70px);font:800 clamp(44px,7vw,110px)/1.15 "Alx",sans-serif;letter-spacing:-.03em;
-  color:transparent;-webkit-text-stroke:1.2px var(--ink);white-space:nowrap}
-.mq-track span:nth-child(3n+2){color:var(--ink);-webkit-text-stroke:0}
-.mq-track span::after{content:"";width:.22em;height:.22em;border-radius:50%;background:var(--red)}
-@keyframes mq{to{transform:translateX(50%)}}
-
 /* ---------- try it ---------- */
 .try{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(30px,6vw,100px);max-width:var(--max);margin:auto;padding:clamp(80px,12vw,160px) var(--gut)}
 .occ{display:inline-flex;gap:4px;margin-top:clamp(22px,3vw,34px);padding:5px;border-radius:999px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
